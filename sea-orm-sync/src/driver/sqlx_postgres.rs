@@ -723,7 +723,8 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                         #[cfg(any(
                             feature = "with-chrono",
                             feature = "with-time",
-                            feature = "with-jiff"
+                            feature = "with-jiff",
+                            feature = "with-jiff-1"
                         ))]
                         "TIMESTAMP" => {
                             #[allow(unreachable_code)]
@@ -745,6 +746,13 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                                         .map(Into::into)
                                         .map(Box::new),
                                 );
+                                #[cfg(feature = "with-jiff-1")]
+                                break 'value Value::Jiff1DateTime(
+                                    row.try_get::<Option<jiff_sqlx_1::DateTime>, _>(c.ordinal())
+                                        .expect("Failed to get timestamp")
+                                        .map(Into::into)
+                                        .map(Box::new),
+                                );
                             };
                             value
                         }
@@ -754,7 +762,8 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                             any(
                                 feature = "with-chrono",
                                 feature = "with-time",
-                                feature = "with-jiff"
+                                feature = "with-jiff",
+                                feature = "with-jiff-1"
                             )
                         ))]
                         "TIMESTAMP[]" => {
@@ -806,6 +815,24 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                                             )
                                         }),
                                 );
+                                #[cfg(feature = "with-jiff-1")]
+                                break 'value Value::Array(
+                                    sea_query::ArrayType::Jiff1DateTime,
+                                    row.try_get::<Option<Vec<jiff_sqlx_1::DateTime>>, _>(
+                                        c.ordinal(),
+                                    )
+                                    .expect("Failed to get timestamp array")
+                                    .map(|vals| {
+                                        Box::new(
+                                            vals.into_iter()
+                                                .map(Into::<jiff_1::civil::DateTime>::into)
+                                                .map(|val| {
+                                                    Value::Jiff1DateTime(Some(Box::new(val)))
+                                                })
+                                                .collect(),
+                                        )
+                                    }),
+                                );
                             };
                             value
                         }
@@ -813,7 +840,8 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                         #[cfg(any(
                             feature = "with-chrono",
                             feature = "with-time",
-                            feature = "with-jiff"
+                            feature = "with-jiff",
+                            feature = "with-jiff-1"
                         ))]
                         "DATE" => {
                             #[allow(unreachable_code)]
@@ -834,6 +862,12 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                                         .expect("Failed to get date")
                                         .map(Into::into),
                                 );
+                                #[cfg(feature = "with-jiff-1")]
+                                break 'value Value::Jiff1Date(
+                                    row.try_get::<Option<jiff_sqlx_1::Date>, _>(c.ordinal())
+                                        .expect("Failed to get date")
+                                        .map(Into::into),
+                                );
                             };
                             value
                         }
@@ -843,7 +877,8 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                             any(
                                 feature = "with-chrono",
                                 feature = "with-time",
-                                feature = "with-jiff"
+                                feature = "with-jiff",
+                                feature = "with-jiff-1"
                             )
                         ))]
                         "DATE[]" => {
@@ -889,6 +924,20 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                                             )
                                         }),
                                 );
+                                #[cfg(feature = "with-jiff-1")]
+                                break 'value Value::Array(
+                                    sea_query::ArrayType::Jiff1Date,
+                                    row.try_get::<Option<Vec<jiff_sqlx_1::Date>>, _>(c.ordinal())
+                                        .expect("Failed to get date array")
+                                        .map(|vals| {
+                                            Box::new(
+                                                vals.into_iter()
+                                                    .map(Into::<jiff_1::civil::Date>::into)
+                                                    .map(|val| Value::Jiff1Date(Some(val)))
+                                                    .collect(),
+                                            )
+                                        }),
+                                );
                             };
                             value
                         }
@@ -896,7 +945,8 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                         #[cfg(any(
                             feature = "with-chrono",
                             feature = "with-time",
-                            feature = "with-jiff"
+                            feature = "with-jiff",
+                            feature = "with-jiff-1"
                         ))]
                         "TIME" => {
                             #[allow(unreachable_code)]
@@ -917,6 +967,12 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                                         .expect("Failed to get time")
                                         .map(Into::into),
                                 );
+                                #[cfg(feature = "with-jiff-1")]
+                                break 'value Value::Jiff1Time(
+                                    row.try_get::<Option<jiff_sqlx_1::Time>, _>(c.ordinal())
+                                        .expect("Failed to get time")
+                                        .map(Into::into),
+                                );
                             };
                             value
                         }
@@ -926,7 +982,8 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                             any(
                                 feature = "with-chrono",
                                 feature = "with-time",
-                                feature = "with-jiff"
+                                feature = "with-jiff",
+                                feature = "with-jiff-1"
                             )
                         ))]
                         "TIME[]" => {
@@ -972,6 +1029,20 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                                             )
                                         }),
                                 );
+                                #[cfg(feature = "with-jiff-1")]
+                                break 'value Value::Array(
+                                    sea_query::ArrayType::Jiff1Time,
+                                    row.try_get::<Option<Vec<jiff_sqlx_1::Time>>, _>(c.ordinal())
+                                        .expect("Failed to get time array")
+                                        .map(|vals| {
+                                            Box::new(
+                                                vals.into_iter()
+                                                    .map(Into::<jiff_1::civil::Time>::into)
+                                                    .map(|val| Value::Jiff1Time(Some(val)))
+                                                    .collect(),
+                                            )
+                                        }),
+                                );
                             };
                             value
                         }
@@ -979,7 +1050,8 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                         #[cfg(any(
                             feature = "with-chrono",
                             feature = "with-time",
-                            feature = "with-jiff"
+                            feature = "with-jiff",
+                            feature = "with-jiff-1"
                         ))]
                         "TIMESTAMPTZ" => {
                             #[allow(unreachable_code)]
@@ -1003,6 +1075,13 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                                         .map(Into::into)
                                         .map(Box::new),
                                 );
+                                #[cfg(feature = "with-jiff-1")]
+                                break 'value Value::Jiff1Timestamp(
+                                    row.try_get::<Option<jiff_sqlx_1::Timestamp>, _>(c.ordinal())
+                                        .expect("Failed to get timestamptz")
+                                        .map(Into::into)
+                                        .map(Box::new),
+                                );
                             };
                             value
                         }
@@ -1012,7 +1091,8 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                             any(
                                 feature = "with-chrono",
                                 feature = "with-time",
-                                feature = "with-jiff"
+                                feature = "with-jiff",
+                                feature = "with-jiff-1"
                             )
                         ))]
                         "TIMESTAMPTZ[]" => {
@@ -1063,6 +1143,24 @@ pub(crate) fn from_sqlx_postgres_row_to_proxy_row(row: &sqlx::postgres::PgRow) -
                                                 .map(Into::<jiff::Timestamp>::into)
                                                 .map(|val| {
                                                     Value::JiffTimestamp(Some(Box::new(val)))
+                                                })
+                                                .collect(),
+                                        )
+                                    }),
+                                );
+                                #[cfg(feature = "with-jiff-1")]
+                                break 'value Value::Array(
+                                    sea_query::ArrayType::Jiff1Timestamp,
+                                    row.try_get::<Option<Vec<jiff_sqlx_1::Timestamp>>, _>(
+                                        c.ordinal(),
+                                    )
+                                    .expect("Failed to get timestamptz array")
+                                    .map(|vals| {
+                                        Box::new(
+                                            vals.into_iter()
+                                                .map(Into::<jiff_1::Timestamp>::into)
+                                                .map(|val| {
+                                                    Value::Jiff1Timestamp(Some(Box::new(val)))
                                                 })
                                                 .collect(),
                                         )
